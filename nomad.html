@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NØMAD Clothing</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+/* ================= CORE THEME ================= */
+:root{
+  --bg:#0b0d12;       /* homepage bg */
+  --card:rgba(20,22,30,.75);
+  --text:#ffffff;
+  --muted:#9aa0aa;
+  --accent:#e5e7eb;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{
+  background:var(--bg);
+  color:var(--text);
+  overflow-x:hidden;
+  scroll-behavior: smooth;
+}
+
+/* ================= CINEMATIC BACKGROUND ================= */
+.bg{
+  position:fixed;
+  inset:0;
+  z-index:-5;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255,255,255,.03), transparent 40%),
+    radial-gradient(circle at 80% 30%, rgba(255,255,255,.02), transparent 45%),
+    radial-gradient(circle at 50% 80%, rgba(255,255,255,.03), transparent 50%);
+  animation:bgFloat 40s ease-in-out infinite;
+}
+@keyframes bgFloat{
+  0%{transform:translate(0,0)}
+  50%{transform:translate(-40px,-30px)}
+  100%{transform:translate(0,0)}
+}
+
+/* ================= FLOATING PARTICLES ================= */
+.particles{
+  position:fixed;
+  inset:0;
+  z-index:-4;
+  pointer-events:none;
+}
+.particles span{
+  position:absolute;
+  display:block;
+  width:3px;
+  height:3px;
+  background:white;
+  border-radius:50%;
+  opacity:0.2;
+  animation:floatParticle linear infinite;
+}
+@keyframes floatParticle{
+  0%{transform:translateY(0) translateX(0)}
+  100%{transform:translateY(-800px) translateX(50px)}
+}
+
+/* ================= INTRO ================= */
+#intro{
+  position:fixed;
+  inset:0;
+  background:linear-gradient(135deg,#1c1f2a,#0b0d12);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  z-index:9999;
+  pointer-events:all;
+  overflow:hidden;
+  transition:all 1.6s cubic-bezier(.4,0,.2,1);
+}
+
+/* INTRO IN */
+#intro h1, #intro p{
+  opacity:0;
+  transform:translateY(40px) scale(0.85);
+  transition: all 1.6s cubic-bezier(.4,0,.2,1);
+  text-align:center;
+  text-shadow:0 0 20px rgba(255,255,255,0.5);
+}
+#intro h1{ font-size:clamp(3rem,8vw,5rem); letter-spacing:12px; }
+#intro p{ font-size:clamp(1rem,2.5vw,1.5rem); margin-top:10px; color:#ccc; }
+
+/* SHOW STATE */
+#intro.show h1, #intro.show p{
+  opacity:1;
+  transform:translateY(0) scale(1);
+}
+
+/* INTRO OUT */
+#intro.out{
+  opacity:0;
+  transform:scale(1.1);
+  filter:blur(15px);
+}
+
+/* ================= HERO ================= */
+.hero{
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  position:relative;
+  background:linear-gradient(135deg,#0f2027,#2c5364);
+  overflow:hidden;
+  transition:all 1s ease;
+}
+.hero h1{
+  font-size:clamp(4rem,10vw,7rem);
+  letter-spacing:14px;
+  text-shadow:0 0 30px rgba(255,255,255,0.5);
+}
+.hero p{
+  opacity:.85;color:#ddd;
+  text-shadow:0 0 20px rgba(0,0,0,0.3);
+}
+
+/* ================= SCROLL BUTTON ================= */
+#scrollDown {
+  margin-top:40px;
+  font-size:1.4rem;
+  color:#fff;
+  cursor:pointer;
+  opacity:0.9;
+  text-align:center;
+  animation:bounce 2s infinite;
+  text-shadow:0 0 15px rgba(255,255,255,0.7);
+  transition:opacity 0.3s, transform 0.3s;
+}
+#scrollDown:hover{
+  opacity:1;
+  transform:scale(1.1);
+}
+@keyframes bounce{
+  0%,20%,50%,80%,100%{transform:translateY(0);}
+  40%{transform:translateY(10px);}
+  60%{transform:translateY(6px);}
+}
+
+/* ================= CATEGORIES ================= */
+.categories{
+  display:flex;
+  justify-content:center;
+  gap:20px;
+  margin:90px 0 30px;
+}
+.categories button{
+  padding:12px 30px;
+  border-radius:30px;
+  background:transparent;
+  border:1px solid var(--muted);
+  color:var(--text);
+  cursor:pointer;
+  transition:.3s;
+}
+.categories button.active{
+  background:var(--text);
+  color:black;
+  border-color:var(--text);
+}
+
+/* ================= PRODUCTS ================= */
+.products{
+  padding:40px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:60px;
+}
+.card{
+  background:var(--card);
+  border-radius:28px;
+  overflow:hidden;
+  cursor:pointer;
+  backdrop-filter:blur(20px);
+  transform-style:preserve-3d;
+  transition:.45s cubic-bezier(.4,0,.2,1);
+}
+.card:hover{
+  transform:translateY(-18px) rotateX(6deg) rotateY(3deg);
+}
+.card img{
+  width:100%;
+  height:300px;
+  object-fit:cover;
+}
+.card h3{text-align:center;margin:14px}
+.card p{text-align:center;color:var(--muted);margin-bottom:18px}
+
+/* ================= PRODUCT VIEW ================= */
+#productView{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.85);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:10000;
+}
+.viewBox{
+  background:var(--card);
+  width:90%;
+  max-width:900px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  border-radius:30px;
+  overflow:hidden;
+  animation:pop .5s cubic-bezier(.4,0,.2,1);
+}
+@keyframes pop{
+  from{transform:scale(.9);opacity:0}
+  to{transform:scale(1);opacity:1}
+}
+.viewBox img{width:100%;height:100%;object-fit:cover}
+.details{padding:40px}
+
+/* COLORS */
+.colors span{
+  width:30px;height:30px;
+  border-radius:50%;
+  display:inline-block;
+  margin-right:12px;
+  cursor:pointer;
+  border:2px solid transparent;
+}
+.colors span.active{
+  border-color:white;
+  box-shadow:0 0 10px rgba(255,255,255,.6);
+}
+
+/* SIZES */
+.sizes button{
+  margin:10px 10px 0 0;
+  padding:10px 18px;
+  border-radius:20px;
+  border:1px solid var(--muted);
+  background:transparent;
+  color:var(--text);
+  cursor:pointer;
+}
+.sizes button.active{
+  border-color:white;
+  background:white;
+  color:black;
+}
+
+/* BUTTON */
+.buyBtn{
+  margin-top:22px;
+  padding:14px 26px;
+  border-radius:30px;
+  border:none;
+  background:white;
+  color:black;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg"></div>
+<div class="particles" id="particles"></div>
+
+<!-- INTRO -->
+<div id="intro">
+  <h1>NØMAD</h1>
+  <p>Streetwear built for movement</p>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div>
+    <h1>NØMAD</h1>
+    <p>Scroll. Explore. Wear.</p>
+    <div id="scrollDown" onclick="scrollToProducts()">⬇ Scroll</div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<div class="categories">
+  <button class="active" onclick="filterCat('all',this)">All</button>
+  <button onclick="filterCat('shirts',this)">Shirts</button>
+  <button onclick="filterCat('hoodies',this)">Hoodies</button>
+  <button onclick="filterCat('jackets',this)">Jackets</button>
+</div>
+
+<!-- PRODUCTS -->
+<section class="products" id="products"></section>
+
+<!-- PRODUCT VIEW -->
+<div id="productView">
+  <div class="viewBox">
+    <img id="vImg">
+    <div class="details">
+      <h2 id="vName"></h2>
+      <p id="vPrice"></p>
+
+      <h4>Colors</h4>
+      <div class="colors" id="vColors"></div>
+
+      <h4>Sizes</h4>
+      <div class="sizes" id="vSizes"></div>
+
+      <button class="buyBtn" onclick="buy()">Buy on WhatsApp</button><br><br>
+      <button onclick="closeView()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* INTRO ANIMATION */
+const intro = document.getElementById("intro");
+setTimeout(()=> intro.classList.add("show"), 100);
+setTimeout(()=>{ intro.classList.add("out"); setTimeout(()=>intro.remove(),1600); },2600);
+
+/* SCROLL FUNCTION */
+function scrollToProducts(){
+  document.getElementById('products').scrollIntoView({behavior:'smooth'});
+}
+
+/* PARTICLES CREATION */
+const particles = document.getElementById("particles");
+for(let i=0;i<80;i++){
+  const p=document.createElement("span");
+  p.style.left=Math.random()*100+"%";
+  p.style.top=Math.random()*100+"%";
+  p.style.width=2+Math.random()*3+"px";
+  p.style.height=p.style.width;
+  p.style.opacity=0.1+Math.random()*0.2;
+  p.style.animationDuration=20+Math.random()*40+"s";
+  particles.appendChild(p);
+}
+
+/* GLOBAL OPTIONS */
+const GLOBAL_COLORS={Black:"#000",White:"#fff",Gray:"#777",Red:"#c0392b"};
+const GLOBAL_SIZES=["S","M","L","XL"];
+
+/* PRODUCTS */
+const data=[
+  {name:"Nomad Shirt 01",price:"120 AED",cat:"shirts"},
+  {name:"Nomad Shirt 02",price:"135 AED",cat:"shirts"},
+  {name:"Nomad Hoodie 01",price:"240 AED",cat:"hoodies"},
+  {name:"Nomad Hoodie 02",price:"260 AED",cat:"hoodies"},
+  {name:"Nomad Jacket 01",price:"380 AED",cat:"jackets"},
+  {name:"Nomad Jacket 02",price:"410 AED",cat:"jackets"}
+];
+
+const products=document.getElementById("products");
+let current,colorSelected,sizeSelected;
+
+function render(cat="all"){
+  products.innerHTML="";
+  data.filter(p=>cat==="all"||p.cat===cat).forEach(p=>{
+    const c=document.createElement("div");
+    c.className="card";
+    c.innerHTML=`<img src="https://via.placeholder.com/700/111"><h3>${p.name}</h3><p>${p.price}</p>`;
+    c.onclick=()=>openView(p);
+    products.appendChild(c);
+  });
+}
+render();
+
+function filterCat(cat,btn){
+  document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  render(cat);
+}
+
+/* VIEW */
+function openView(p){
+  current=p;
+  colorSelected=null;
+  sizeSelected=null;
+
+  vName.innerText=p.name;
+  vPrice.innerText=p.price;
+
+  vColors.innerHTML="";
+  Object.entries(GLOBAL_COLORS).forEach(([name,color])=>{
+    const s=document.createElement("span");
+    s.style.background=color;
+    s.onclick=()=>{
+      document.querySelectorAll(".colors span").forEach(x=>x.classList.remove("active"));
+      s.classList.add("active");
+      vImg.style.background=color;
+      colorSelected=name;
+    };
+    vColors.appendChild(s);
+  });
+
+  vSizes.innerHTML="";
+  GLOBAL_SIZES.forEach(sz=>{
+    const b=document.createElement("button");
+    b.innerText=sz;
+    b.onclick=()=>{
+      document.querySelectorAll(".sizes button").forEach(x=>x.classList.remove("active"));
+      b.classList.add("active");
+      sizeSelected=sz;
+    };
+    vSizes.appendChild(b);
+  });
+
+  vImg.src="https://via.placeholder.com/700/111";
+  productView.style.display="flex";
+}
+
+function closeView(){productView.style.display="none"}
+
+function buy(){
+  if(!colorSelected||!sizeSelected){
+    alert("Please select color & size");
+    return;
+  }
+  window.open(`https://wa.me/971566573087?text=Buy ${current.name} | ${colorSelected} | ${sizeSelected}`);
+}
+</script>
+
+</body>
+</html>
